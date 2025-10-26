@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package redaction;
+
+// Redaction Service gRPC API
+service RedactionService {
+  // Redact documents for AI processing
+  // Agent Service calls this to get redacted text before sending to OpenAI
+  rpc RedactDocuments(RedactionRequest) returns (RedactionResponse);
+}
+
+// Request to redact documents
+message RedactionRequest {
+  int32 user_id = 1;
+  repeated int32 document_ids = 2;  // Document IDs to redact
+  string original_prompt = 3;  // Original user question for context
+}
+
+// Response with redacted document texts
+message RedactionResponse {
+  repeated RedactedDocument documents = 1;
+  map<string, string> pii_mappings = 2;  // Placeholder -> original PII mapping for re-hydration
+  int32 total_pii_found = 3;
+}
+
+// Individual redacted document
+message RedactedDocument {
+  int32 document_id = 1;
+  string filename = 2;
+  string redacted_text = 3;  // Text with PII replaced by placeholders
+  int32 pii_count = 4;
+}
+
